@@ -21,7 +21,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git url: 'https://github.com/Craawrr/app-python.git', branch: 'main'
+                git url: 'TWOJ_ADRES_REPO_APP_PYTHON', branch: 'main'
             }
         }
 
@@ -30,6 +30,14 @@ pipeline {
                 script {
                     docker.build(env.DOCKER_IMAGE)
                     echo "Zbudowany obraz: ${env.DOCKER_IMAGE}"
+                }
+            }
+        }
+
+        stage('Testy') {
+            steps {
+                script {
+                    runCommand("docker run --rm ${env.DOCKER_IMAGE} python test_app.py")
                 }
             }
         }
