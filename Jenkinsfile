@@ -21,7 +21,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git url: 'https://github.com/Craawrr/app-python.git', branch: 'main'
+                git url: 'TWOJ_ADRES_REPO_APP_PYTHON', branch: 'main'
             }
         }
 
@@ -38,6 +38,15 @@ pipeline {
             steps {
                 script {
                     runCommand("docker run --rm ${env.DOCKER_IMAGE} python test_app.py")
+                }
+            }
+        }
+
+        stage('Wdrozenie') {
+            steps {
+                script {
+                    runCommand('docker rm -f dim-python-demo', true)
+                    runCommand("docker run -d --name dim-python-demo -p 127.0.0.1:5010:5000 ${env.DOCKER_IMAGE}")
                 }
             }
         }
