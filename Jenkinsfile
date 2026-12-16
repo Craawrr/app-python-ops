@@ -1,8 +1,16 @@
+
 pipeline {
     agent any
-    environment {
-        DOCKER_IMAGE = 'hello-world-app'
+
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
     }
+
+    environment {
+        DOCKER_IMAGE = "dim-python:${env.BUILD_NUMBER}"
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -10,17 +18,11 @@ pipeline {
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Budowanie obrazu') {
             steps {
                 script {
                     docker.build(env.DOCKER_IMAGE)
-                }
-            }
-        }
-        stage('Run Docker Container') {
-            steps {
-                script {
-                    docker.image("${env.DOCKER_IMAGE}:latest").run("-p 5000:5000")
+                    echo "Zbudowany obraz: ${env.DOCKER_IMAGE}"
                 }
             }
         }
