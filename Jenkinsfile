@@ -63,7 +63,7 @@ pipeline {
             steps {
                 script {
                     runCommand('docker rm -f dim-python-demo', true)
-                    runCommand("docker run -d --name dim-python-demo -p 127.0.0.1:5010:5000 -e APP_MESSAGE=${params.APP_MESSAGE} ${env.DOCKER_IMAGE}")
+                    runCommand("docker run -d --name dim-python-demo -p 127.0.0.1:5010:5000 --memory=128m --cpus=0.5 -e APP_MESSAGE=${params.APP_MESSAGE} ${env.DOCKER_IMAGE}")
                 }
             }
         }
@@ -75,6 +75,15 @@ pipeline {
                     script {
                         runCommand('docker exec dim-python-demo python smoke_test.py')
                     }
+                }
+            }
+        }
+
+        stage('Zasoby kontenera') {
+            steps {
+                script {
+                    runCommand('docker inspect --format="{spc{.HostConfig.Memory}} {spc{.HostConfig.NanoCpus}}" dim-python-demo')
+                    runCommand('docker stats --no-stream dim-python-demo')
                 }
             }
         }
